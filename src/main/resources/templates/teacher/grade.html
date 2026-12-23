@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{frag :: head('成绩录入 - ClassScoreHub')}"></head>
+<body>
+<header th:replace="~{frag :: nav}"></header>
+
+<main class="wrap">
+    <div class="page-head">
+        <h2>成绩录入</h2>
+        <form method="get" th:action="@{/teacher/grade}" class="inline filters">
+            <select name="className" onchange="this.form.submit()">
+                <option th:each="c : ${classes}" th:value="${c}" th:text="${c}"
+                        th:selected="${c == className}"></option>
+            </select>
+            <select name="subjectId" onchange="this.form.submit()">
+                <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.name}"
+                        th:selected="${s.id == subjectId}"></option>
+            </select>
+            <select name="term" onchange="this.form.submit()">
+                <option th:each="t : ${terms}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == term}"></option>
+            </select>
+        </form>
+    </div>
+
+    <p class="flash" th:if="${msg}" th:text="${msg}"></p>
+
+    <form method="post" th:action="@{/teacher/grade/save}" class="panel">
+        <input type="hidden" name="className" th:value="${className}"/>
+        <input type="hidden" name="subjectId" th:value="${subjectId}"/>
+        <input type="hidden" name="term" th:value="${term}"/>
+
+        <div class="panel-head">
+            <h3><span th:text="${className}"></span> · <span th:text="${term}"></span></h3>
+            <button type="submit" class="btn primary">保存本次录入</button>
+        </div>
+
+        <table class="grid">
+            <thead>
+            <tr>
+                <th style="width:60px">序号</th>
+                <th style="width:150px">学号</th>
+                <th>姓名</th>
+                <th style="width:160px">分数（0~100，留空表示未录入）</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row, it : ${rows}">
+                <td th:text="${it.count}">1</td>
+                <td th:text="${row.sno()}">2021010101</td>
+                <td th:text="${row.name()}">张三</td>
+                <td>
+                    <input class="score-input" type="number" step="0.5" min="0" max="100"
+                           th:name="'s_' + ${row.studentId()}" th:value="${row.score()}"/>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="hint">提示：同一学生同一课程再次保存会覆盖原分数；把输入框清空并保存可清除该条成绩。</p>
+    </form>
+</main>
+</body>
+</html>

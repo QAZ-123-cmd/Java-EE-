@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{frag :: head('我的成绩 - ClassScoreHub')}"></head>
+<body>
+<header th:replace="~{frag :: nav}"></header>
+
+<main class="wrap">
+    <div class="page-head">
+        <h2>我的成绩</h2>
+        <span class="muted" th:text="${report.className()} + ' · ' + ${report.term()}">班级 · 学期</span>
+    </div>
+
+    <section class="cards three">
+        <div class="stat-card">
+            <div class="stat-title">总分</div>
+            <div class="stat-main"><span th:text="${#numbers.formatDecimal(report.total(), 1, 1)}">0</span></div>
+            <div class="stat-meta"><span th:text="'班级平均 ' + ${#numbers.formatDecimal(report.classAvgTotal(), 1, 1)}">0</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">班级排名</div>
+            <div class="stat-main"><span th:text="${report.rank()}">1</span><small th:text="'/ ' + ${report.classSize()}">/ 6</small></div>
+            <div class="stat-meta"><span>按总分排序</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">学号 / 姓名</div>
+            <div class="stat-main small"><span th:text="${report.sno()}">2021010101</span></div>
+            <div class="stat-meta"><span th:text="${report.name()}">张三</span></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h3>各科成绩与班级对比</h3></div>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>课程</th>
+                <th>学分</th>
+                <th>我的成绩</th>
+                <th>班级平均</th>
+                <th>我的及格情况</th>
+                <th>班级及格率</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="line : ${report.lines()}">
+                <td th:text="${line.subjectName()}">课程</td>
+                <td th:text="${line.credit()}">0</td>
+                <td>
+                    <b th:if="${line.score() != null}"
+                       th:text="${#numbers.formatDecimal(line.score(), 1, 1)}">0</b>
+                    <span th:if="${line.score() == null}" class="tag gray">未录入</span>
+                </td>
+                <td th:text="${#numbers.formatDecimal(line.classAvg(), 1, 1)}">0</td>
+                <td>
+                    <span th:if="${line.score() == null}" class="tag gray">—</span>
+                    <span th:if="${line.score() != null and line.score() >= 60}" class="tag ok">及格</span>
+                    <span th:if="${line.score() != null and line.score() < 60}" class="tag bad">不及格</span>
+                </td>
+                <td th:text="${#numbers.formatDecimal(line.classPassRate(), 1, 1)} + '%'">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p class="hint">成绩由任课教师在“成绩录入”页面提交，页面刷新即可看到最新结果。</p>
+</main>
+</body>
+</html>

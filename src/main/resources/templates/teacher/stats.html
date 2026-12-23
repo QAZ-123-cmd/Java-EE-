@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{frag :: head('单科统计 - ClassScoreHub')}"></head>
+<body>
+<header th:replace="~{frag :: nav}"></header>
+
+<main class="wrap">
+    <div class="page-head">
+        <h2>单科统计</h2>
+        <form method="get" th:action="@{/teacher/stats}" class="inline filters">
+            <select name="className" onchange="this.form.submit()">
+                <option th:each="c : ${classes}" th:value="${c}" th:text="${c}"
+                        th:selected="${c == className}"></option>
+            </select>
+            <select name="subjectId" onchange="this.form.submit()">
+                <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.name}"
+                        th:selected="${s.id == subjectId}"></option>
+            </select>
+            <select name="term" onchange="this.form.submit()">
+                <option th:each="t : ${terms}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == term}"></option>
+            </select>
+        </form>
+    </div>
+
+    <section class="cards four">
+        <div class="stat-card">
+            <div class="stat-title">平均分</div>
+            <div class="stat-main"><span th:text="${#numbers.formatDecimal(stat.avg(), 1, 2)}">0</span></div>
+            <div class="stat-meta"><span th:text="'已录入 ' + ${stat.count()} + ' 人'">0</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">及格率</div>
+            <div class="stat-main"><span th:text="${#numbers.formatDecimal(stat.passRate(), 1, 2)}">0</span><small>%</small></div>
+            <div class="bar"><i th:style="'width:' + ${stat.passRate()} + '%'"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">最高分</div>
+            <div class="stat-main"><span th:text="${#numbers.formatDecimal(stat.max(), 1, 1)}">0</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">最低分</div>
+            <div class="stat-main"><span th:text="${#numbers.formatDecimal(stat.min(), 1, 1)}">0</span></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h3><span th:text="${className}"></span> · <span th:text="${stat.subjectName()}"></span> ·
+                <span th:text="${term}"></span></h3>
+            <span class="muted">分数段分布由 <code>/api/stats</code> 接口返回的 JSON 动态绘制</span>
+        </div>
+        <div id="chart" class="chart"></div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h3>学生成绩明细</h3></div>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>分数</th>
+                <th>是否及格</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td th:text="${row.sno()}">2021010101</td>
+                <td th:text="${row.name()}">张三</td>
+                <td th:text="${row.score() != null ? #numbers.formatDecimal(row.score(), 1, 1) : '未录入'}">0</td>
+                <td>
+                    <span th:if="${row.score() == null}" class="tag gray">未录入</span>
+                    <span th:if="${row.score() != null and row.score() >= 60}" class="tag ok">及格</span>
+                    <span th:if="${row.score() != null and row.score() < 60}" class="tag bad">不及格</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<script th:inline="javascript">
+    const className = /*[[${className}]]*/ "";
+    const subjectId = /*[[${subjectId}]]*/ 0;
+    const term = /*[[${term}]]*/ "";
+
+    fetch(`/api/stats?className=${encodeURIComponent(className)}&subjectId=${subjectId}&term=${term}`)
+        .then(r => r.json())
+        .then(data => {
+            const max = Math.max(...data.buckets, 1);
+            const box = document.getElementById('chart');
+            box.innerHTML = data.buckets.map((n, i) => `
+                <div class="chart-col">
+                    <div class="chart-bar" style="height:${Math.max(6, n / max * 180)}px">
+                        <span>${n}</span>
+                    </div>
+                    <div class="chart-label">${data.labels[i]}</div>
+                </div>`).join('');
+        });
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{frag :: head('班级概览 - ClassScoreHub')}"></head>
+<body>
+<header th:replace="~{frag :: nav}"></header>
+
+<main class="wrap">
+    <div class="page-head">
+        <h2>班级概览</h2>
+        <form method="get" th:action="@{/teacher/home}" class="inline">
+            <select name="term" onchange="this.form.submit()">
+                <option th:each="t : ${terms}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == term}"></option>
+            </select>
+        </form>
+    </div>
+
+    <section class="cards">
+        <div class="stat-card" th:each="s : ${summaries}">
+            <div class="stat-title" th:text="${s.className()}">班级</div>
+            <div class="stat-main">
+                <span th:text="${#numbers.formatDecimal(s.avg(), 1, 1)}">0.0</span>
+                <small>平均分</small>
+            </div>
+            <div class="stat-meta">
+                <span th:text="'人数 ' + ${s.studentCount()}">人数</span>
+                <span th:text="'及格率 ' + ${#numbers.formatDecimal(s.passRate(), 1, 1)} + '%'">及格率</span>
+            </div>
+            <div class="bar">
+                <i th:style="'width:' + ${s.passRate()} + '%'"></i>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h3>本学期（<span th:text="${term}"></span>）总体情况</h3>
+            <span class="muted">全部班级已录入成绩的平均分为
+                <b th:text="${#numbers.formatDecimal(overallAvg, 1, 1)}">0</b> 分</span>
+        </div>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>班级</th>
+                <th>学生人数</th>
+                <th>平均分</th>
+                <th>及格率</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${summaries}">
+                <td th:text="${s.className()}">班级</td>
+                <td th:text="${s.studentCount()}">0</td>
+                <td th:text="${#numbers.formatDecimal(s.avg(), 1, 2)}">0</td>
+                <td th:text="${#numbers.formatDecimal(s.passRate(), 1, 2)} + '%'">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h3>本学期开设课程</h3></div>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>课程代码</th>
+                <th>课程名称</th>
+                <th>学分</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sub : ${subjects}">
+                <td th:text="${sub.code}">CODE</td>
+                <td th:text="${sub.name}">课程</td>
+                <td th:text="${sub.credit}">0</td>
+                <td>
+                    <a class="btn mini" th:href="@{/teacher/grade(subjectId=${sub.id})}">录入成绩</a>
+                    <a class="btn mini ghost" th:href="@{/teacher/stats(subjectId=${sub.id})}">查看统计</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
