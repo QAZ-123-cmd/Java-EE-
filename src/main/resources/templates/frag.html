@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title}">ClassScoreHub</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}"/>
+</head>
+<body>
+
+<header th:fragment="nav" class="topbar">
+    <div class="brand">ClassScoreHub <em>班级成绩管理</em></div>
+    <nav class="links">
+        <a th:href="@{/teacher/home}" th:if="${session.loginUser != null and session.loginUser.teacher}">班级概览</a>
+        <a th:href="@{/teacher/grade}" th:if="${session.loginUser != null and session.loginUser.teacher}">成绩录入</a>
+        <a th:href="@{/teacher/stats}" th:if="${session.loginUser != null and session.loginUser.teacher}">单科统计</a>
+        <a th:href="@{/student/home}" th:if="${session.loginUser != null and !session.loginUser.teacher}">我的成绩</a>
+    </nav>
+    <div class="who" th:if="${session.loginUser != null}">
+        <span th:text="${session.loginUser.name()}">姓名</span>
+        <span class="tag" th:text="${session.loginUser.teacher ? '教师' : '学生'}">角色</span>
+        <a class="exit" th:href="@{/logout}">退出</a>
+    </div>
+</header>
+
+</body>
+</html>
