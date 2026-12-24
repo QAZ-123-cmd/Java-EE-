@@ -8,7 +8,14 @@ Java EE 课程设计作业：老师录成绩，学生查分数，自动算平均
 
 技术：Spring Boot 3.3.5 + Spring MVC + Spring Data JPA + Thymeleaf + H2 内嵌数据库（**不用装 MySQL，启动自动建库**）。
 
-详细技术文档见 [项目说明.md](项目说明.md)。
+## 项目文档
+
+| 文档 | 内容 |
+|---|---|
+| [需求文档](docs/需求文档.md) | 项目背景、用户角色、功能需求、业务规则、验收标准 |
+| [架构与数据库文档](docs/架构与数据库文档.md) | 技术选型、分层架构、类职责、表结构设计、统计算法、接口清单 |
+| [项目说明](项目说明.md) | 学生视角的功能介绍、运行方式、踩坑记录 |
+| [AI_LOG](AI_LOG.md) | AI 使用记录：用了什么工具、做了什么、自己做了什么 |
 
 ---
 
@@ -38,7 +45,9 @@ mvn spring-boot:run
 ```
 ClassScoreHub
 ├─ pom.xml              依赖配置
-├─ 项目说明.md           详细文档
+├─ AI_LOG.md            AI 使用记录
+├─ 项目说明.md           功能说明（学生视角）
+├─ docs/                需求文档、架构与数据库文档
 └─ src/main
    ├─ java/edu/classscore
    │  ├─ ClassScoreHubApplication.java   主类，跑这个启动
